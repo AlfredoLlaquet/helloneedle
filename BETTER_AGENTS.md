@@ -1,12 +1,18 @@
+In this file, the assistant must maintain the change history, record the decisions made, keep an up-to-date map of all repository files explaining their purpose, explain the directives to be followed, and document how new decisions translate into new or updated directives and files. This documentation file can grow as much as convenience requires.
+
 # Hello Needle project record
 
-**Alfredo Llaquet-Alsina** created Hello Needle. **Programmed by ChatGPT.** Leopold Luley and the Clapgrep contributors wrote the application from which this project derives. Keep both credits specific to their work. [Attribution](NOTICE.md)
+Created and directed by **Alfredo Llaquet-Alsina**. Implemented by **ChatGPT**. Leopold Luley and the Clapgrep contributors wrote the application from which this project derives. Keep both credits specific to their work. [Attribution](NOTICE.md)
+
+[Decisions and ancestry](#decisions-and-ancestry) · [Decisions and the files they govern](#decisions-and-the-files-they-govern) · [Desktop controls](#using-the-desktop) · [Document readers](#search-preview-and-supported-formats) · [Worker protocol](#desktop-to-worker-protocol) · [Building and packaging](#build-install-and-package) · [Verification](#verification-including-native-appearance) · [Repository file map](#repository-file-map)
 
 ## How to maintain this record
 
 This file is the living manual for decisions, development notes, controls, source responsibilities, build procedures, and verification. Update the affected sections **in the same change as the program**. Replace superseded instructions and date substantive decisions. Report tested systems and evidence precisely. The README describes the application for someone installing or using it. The license texts, fixtures, and automated tests are the authoritative artifacts for their respective subjects.
 
-This practice comes from Crumb Writer’s rule to keep its detailed manual synchronized with the program. Hello Needle’s root `AGENTS.md` directs contributors to read, follow, and maintain `Hello Needle.txt`. The full instructions and project history belong here. A new contributor should be able to trace a result from the keyboard to the matching text, find the responsible module, and reproduce the test. [Crumb Writer maintenance rule](https://github.com/AlfredoLlaquet/crumbwriter/blob/ec92c550babbb52d34b7c4872b3fecc4c1b91d48/AGENTS.md) · [Crumb Writer manual](https://github.com/AlfredoLlaquet/crumbwriter/blob/ec92c550babbb52d34b7c4872b3fecc4c1b91d48/CrumbWriter.txt)
+This practice comes from Crumb Writer’s rule to keep its detailed manual synchronized with the program. Hello Needle’s root `AGENTS.md` directs contributors here. Read this manual in full before working on the project. A new contributor should be able to trace a result from the keyboard to the matching text, find the responsible module, and reproduce the test. [Crumb Writer maintenance rule](https://github.com/AlfredoLlaquet/crumbwriter/blob/ec92c550babbb52d34b7c4872b3fecc4c1b91d48/AGENTS.md) · [Crumb Writer manual](https://github.com/AlfredoLlaquet/crumbwriter/blob/ec92c550babbb52d34b7c4872b3fecc4c1b91d48/CrumbWriter.txt)
+
+When a decision changes how the project works, add a dated history entry with the decision, the directive it creates or revises, and the files affected. Update the relevant instructions and record what was verified. When a file is added, moved, repurposed, or removed, update its entry and links in the file map. Compare the map with `git ls-files` to catch omissions. Keep the opening paragraph of this manual and the one-line instruction in `AGENTS.md` verbatim.
 
 ## Decisions and ancestry
 
@@ -25,8 +31,22 @@ This practice comes from Crumb Writer’s rule to keep its detailed manual synch
 | November 25, 2026 | Alfredo approved Project MT2 on `development`. It adds concurrent file searches with remembered limits, keyboard and icon navigation, centered previews, spacing at the splitter, and legacy-encoding support. Test packages continue the 1.2.0 development series for FreeBSD 15.x amd64. |
 | November 25, 2026 | Alfredo approved Project NR on `development`. Search to the end of the requested folder, retain every match and diagnostic, and let the reader choose the result view and whether to include subdirectories. Generate the FreeBSD 15.x amd64 development package. |
 | November 26, 2026 | Alfredo approved Project MER. Merge `development` into `main`, preserve the BSD first logo and statement above the README title, and build the five Hello Needle 1.2.0 installers and packages from the merged source. Publish the verified files with their matching sources and checksums in an immutable GitHub release tagged `v1.2.0`. |
+| November 26, 2026 | The 1.2.0 release build incorporated the compact-window fixes in `desktop/qt/mainwindow.cpp`, `previewpane.cpp`, and their GUI tests. Keep long directories scrollable in a stacked preview and fit a PDF to the actual viewport when the panes sit side by side. The native verification record identifies the build revision, systems, and evidence. [1.2.0 verification](#native-verification-for-120) |
+| November 27, 2026 | Alfredo updated the public README credit to “Created and directed by Alfredo Llaquet-Alsina. Implemented by ChatGPT.” The credit above follows that wording. [README revision](https://github.com/AlfredoLlaquet/helloneedle/commit/c687ee6656f6a1d52041812dd40c7257eb3c477e) |
+| November 30, 2026 | Fast-forwarded `development` from `a717cc8` to the `main` revision `c687ee6` before the documentation change. Integrated the former `Hello Needle.txt` manual into `BETTER_AGENTS.md`, added a file-by-file map, and retired the old path. `AGENTS.md` now points here. The contributor guide and attribution notice link to this record. |
 
 Development, issues, and packages belong in Alfredo’s repository. The fork points back to Clapgrep. Review any adopted changes individually and preserve their authorship. Contacting an upstream maintainer or submitting a patch upstream requires a separate instruction from Alfredo. Discussion-only messages and messages introduced with “Question:” ask for an answer without repository changes.
+
+## Decisions and the files they govern
+
+| Decision | Directive for later changes | Implementation or evidence |
+| --- | --- | --- |
+| A Qt desktop talks to a separate Rust worker. | Put interaction and display in Qt, matching and document decoding in Rust. Keep search and preview compatible across their JSON boundary. | [Qt client](desktop/qt/workerclient.cpp) · [Worker protocol](bridge/src/protocol.rs) · [Worker protocol tests](tests/desktop/worker_suite.py) |
+| English and Spanish share the same native interface. | Pair new strings with their translations, preserve placeholders and plural forms, and check both languages on compact windows and at increased scaling. | [Qt catalog](desktop/qt/language.cpp) · [Window layout](desktop/qt/mainwindow.cpp) · [GUI matrix](tests/desktop/gui_matrix.py) |
+| MT, MT2, and NR introduced streaming, concurrency, and complete results. | Preserve matches across buffer boundaries, respect file and PDF worker limits, and make every retained occurrence and diagnostic available through the paged UI. | [Text reader](bridge/src/documents/text_stream.rs) · [Worker pool](bridge/src/search/pool.rs) · [Result index](desktop/qt/resultstore.cpp) · [Concurrency tests](tests/desktop/parallel_checks.py) |
+| Public regression fixtures and private diagnostic documents have different permissions. | Use original generated cases for CI. Keep the private originals, excerpts, and identifying paths out of commits, logs, and packages. Preserve the public PDF form’s attribution. | [Fixture generator](tests/desktop/document_fixtures.py) · [Public fixture notice](NOTICE.md#material-included-in-the-source-tree) · [Worker checks](#project-mt-worker-checks) |
+| Development packages and immutable releases follow separate procedures. | Build the FreeBSD 15.x test package on `development`. Obtain Alfredo’s approval for promotion to `main` and for release publication. Tie each released binary, checksum, and source archive to the verified build. | [Development package](.github/workflows/freebsd-package.yml) · [Native builds](.github/workflows/helloneedle.yml) · [Release publication](.github/workflows/installers-release.yml) |
+| The root manual is the repository’s maintenance record. | Update the dated history, applicable directives, and file descriptions together. Preserve the standard opening and root instruction. Update links when their targets move. | [Root instruction](AGENTS.md) · [Contributor guide](CONTRIBUTING.md) · [Attribution notice](NOTICE.md) · [File map](#repository-file-map) |
 
 ## Using the desktop
 
@@ -280,3 +300,338 @@ The search suite verified 15 selected occurrences across 13 document formats, ch
 ## Historical FreeBSD reference
 
 The original baseline is Clapgrep `v26.09` plus the upstream translation update at `5642bbee94b6684192fa075403222f2d4e2f7559`. The FreeBSD port revision `a88d6100d68c09405abb7f21ff55b3f1afaeb714` added native installation and real installed GTK application tests. The layout revision verified FreeBSD 15.1-RELEASE-p6 amd64 in both English and Spanish. In each locale Meson validated desktop metadata and ran the Rust workspace tests. Four installed GUI searches found a plain-text passage on line 3, a PDF match on page 2, and a DOCX paragraph, then covered empty and repeated searches. The test also exercised the optional Nautilus integration. The inherited Linux Flatpak workflow is disabled. The dedicated Hello Needle jobs build the new application independently. [Verified reference run](https://github.com/AlfredoLlaquet/helloneedle/actions/runs/45243533421) · [Historical build, installation and tests](https://github.com/AlfredoLlaquet/helloneedle/blob/b96ee0e4c4ca216b6a35bced52e6457ac7ff497f/README.md#build-the-current-freebsd-reference)
+
+## Repository file map
+
+Paths are relative to the repository root. The [source map](#source-map) groups the files involved in a search. The tables below give the purpose of each tracked file.
+
+### Project documentation and build entry points
+
+| Tracked file | Purpose |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | Directs every repository change to the maintenance instructions in BETTER_AGENTS.md. |
+| [BETTER_AGENTS.md](BETTER_AGENTS.md) | Records project decisions, operating and development instructions, release evidence, and the purpose of each tracked file. |
+| [README.md](README.md) | Gives platform downloads, installation and source-build instructions, and a guide to searching and previewing documents. |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Directs contributors to the manual and identifies where to propose Hello Needle changes. |
+| [NOTICE.md](NOTICE.md) | Records authorship, the Clapgrep lineage, third-party components, fixture permissions, and corresponding sources. |
+| [LICENSE](LICENSE) | Contains the GNU General Public License, version 3, referenced by the project's GPL-3.0-or-later notices. |
+| [bsd-first.svg](bsd-first.svg) | Supplies the BSD first emblem displayed above the README title. |
+| [.gitignore](.gitignore) | Excludes build trees, generated Rust configuration, local samples, and test output from Git. |
+| [CMakeLists.txt](CMakeLists.txt) | Sets the Hello Needle version and builds, tests, and installs the Qt desktop, Rust worker, icons, and notices. |
+| [cmake/Info.plist.in](cmake/Info.plist.in) | Supplies the macOS bundle identity, version, icon, and executable metadata. |
+| [cmake/windows.rc.in](cmake/windows.rc.in) | Embeds the Hello Needle icon and version information in Windows executables. |
+| [cmake/NATIVE-COMPONENTS.md.in](cmake/NATIVE-COMPONENTS.md.in) | Generates the installed inventory of native dependencies and their source locations. |
+| [Cargo.toml](Cargo.toml) | Defines the Rust workspace shared by the retained Clapgrep core and GNOME application. |
+| [Cargo.lock](Cargo.lock) | Pins the dependencies for the Clapgrep workspace. The Hello Needle worker has its own lockfile. |
+| [meson.build](meson.build) | Configures the Clapgrep reference build, desktop resources, translations, and installation of notices. |
+| [meson_options.txt](meson_options.txt) | Declares the Clapgrep build profile and whether Meson uses an externally supplied Cargo environment. |
+| [justfile](justfile) | Provides shortcuts for building, running, testing, and translating the Clapgrep reference application. |
+
+### GitHub workflows and development environment
+
+| Tracked file | Purpose |
+| --- | --- |
+| [.devcontainer/Dockerfile](.devcontainer/Dockerfile) | Builds the Arch Linux development image with the tools used by Clapgrep. |
+| [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json) | Configures the editor container, development account, and access to the host Wayland display. |
+| [.github/FUNDING.yml](.github/FUNDING.yml) | Declares the inherited Clapgrep funding destinations shown by GitHub. |
+| [.github/scripts/installer_artifacts.py](.github/scripts/installer_artifacts.py) | Splits corresponding-source archives and writes and verifies installer checksum manifests. |
+| [.github/workflows/ci.yaml](.github/workflows/ci.yaml) | Defines the inherited Linux Flatpak CI job for Clapgrep. |
+| [.github/workflows/freebsd.yml](.github/workflows/freebsd.yml) | Builds the Clapgrep reference and tests its installed GTK application on FreeBSD. |
+| [.github/workflows/freebsd-package.yml](.github/workflows/freebsd-package.yml) | Builds and tests FreeBSD packages. A development push builds the 15.x package, and native release jobs reuse it for both ABIs. |
+| [.github/workflows/helloneedle.yml](.github/workflows/helloneedle.yml) | Builds native packages and source archives, exercises desktop and installer tests, and collects evidence across platforms. |
+| [.github/workflows/installers-release.yml](.github/workflows/installers-release.yml) | Prepares and publishes an authorized release from a previously verified native build. |
+
+### Rust worker and search protocol
+
+| Tracked file | Purpose |
+| --- | --- |
+| [bridge/Cargo.toml](bridge/Cargo.toml) | Declares the standalone worker crate, its version, minimum Rust version, and platform-specific dependencies. |
+| [bridge/Cargo.lock](bridge/Cargo.lock) | Pins the worker dependency graph used by Cargo, offline source archives, and notice generation. |
+| [bridge/src/main.rs](bridge/src/main.rs) | Dispatches the search, preview, version, and parallelism commands and lowers the priority of a search process. |
+| [bridge/src/lib.rs](bridge/src/lib.rs) | Defines document blocks and failures, selects readers, and identifies the file revision used for a result. |
+| [bridge/src/paths.rs](bridge/src/paths.rs) | Preserves native path identity across JSON, including filenames with non-UTF-8 bytes on Unix. |
+| [bridge/src/protocol.rs](bridge/src/protocol.rs) | Reads the JSON request, dispatches search or preview, and writes newline-delimited result and error events. |
+| [bridge/src/protocol/match_copy.rs](bridge/src/protocol/match_copy.rs) | Sends a complete selected match in bounded frames and checks the source revision before completion. |
+| [bridge/src/converters.rs](bridge/src/converters.rs) | Locates external document readers and their data in packaged and system installations. |
+| [bridge/src/converters/process.rs](bridge/src/converters/process.rs) | Reads converter output, drains diagnostics, monitors idle time, and handles process termination. |
+| [bridge/src/search.rs](bridge/src/search.rs) | Sets up traversal, filters, matching, and cancellation for a search request. |
+| [bridge/src/search/file.rs](bridge/src/search/file.rs) | Scans one file, emits filename and content hits with UTF-16 offsets, and checks the final file revision. |
+| [bridge/src/search/pool.rs](bridge/src/search/pool.rs) | Coordinates the bounded path queue, concurrent readers, counters, and event delivery. |
+| [bridge/src/search/resources.rs](bridge/src/search/resources.rs) | Estimates per-format memory and PDF slot requirements before admitting concurrent readers. |
+| [bridge/src/search/memory.rs](bridge/src/search/memory.rs) | Obtains the available-memory estimate from the operating system for search scheduling. |
+| [bridge/src/search/tests.rs](bridge/src/search/tests.rs) | Checks rollback of a changed file’s content hits while preserving its filename hit and other files’ matches. |
+
+### Text, markup, and PDF readers
+
+| Tracked file | Purpose |
+| --- | --- |
+| [bridge/src/documents/mod.rs](bridge/src/documents/mod.rs) | Connects the text, markup, and PDF modules to the worker and tests HTML charset detection. |
+| [bridge/src/documents/encoding.rs](bridge/src/documents/encoding.rs) | Recognizes encoding markers and distinguishes readable legacy text from binary control bytes. |
+| [bridge/src/documents/ansi.rs](bridge/src/documents/ansi.rs) | Recognizes terminal escape sequences so readable text can omit them while source views retain them. |
+| [bridge/src/documents/html.rs](bridge/src/documents/html.rs) | Tokenizes HTML incrementally, skips embedded resource data, and budgets memory for visible content. |
+| [bridge/src/documents/markdown.rs](bridge/src/documents/markdown.rs) | Parses Markdown in batches or with document-wide context and retrieves the same blocks for previews. |
+| [bridge/src/documents/markup.rs](bridge/src/documents/markup.rs) | Projects HTML and Markdown into searchable blocks and sanitizes the formatting used in previews. |
+| [bridge/src/documents/text_stream.rs](bridge/src/documents/text_stream.rs) | Searches physical lines with bounded buffers and retrieves source previews and complete matches. |
+| [bridge/src/documents/text_stream/source.rs](bridge/src/documents/text_stream/source.rs) | Decodes buffered input and maps native byte bookmarks to UTF-16 positions for seekable previews. |
+| [bridge/src/documents/text_stream/word_hyphens.rs](bridge/src/documents/text_stream/word_hyphens.rs) | Recognizes the legacy Word in-word hyphen at U+001E, including across read boundaries. |
+| [bridge/src/documents/text_stream/tests.rs](bridge/src/documents/text_stream/tests.rs) | Exercises long lines, buffer boundaries, encodings, regular expressions, clipping, and exact selections. |
+| [bridge/src/documents/pdf.rs](bridge/src/documents/pdf.rs) | Coordinates page-by-page search, selected-line preview geometry, and recovery after a layout failure. |
+| [bridge/src/documents/pdf/layout.rs](bridge/src/documents/pdf/layout.rs) | Reads Poppler layout XML to recover pages, lines, words, and their bounding boxes. |
+| [bridge/src/documents/pdf/plain.rs](bridge/src/documents/pdf/plain.rs) | Reconstructs pages and lines from Poppler plain-text output during recovery. |
+| [bridge/src/documents/pdf/process.rs](bridge/src/documents/pdf/process.rs) | Converts Poppler exit statuses and diagnostics into PDF reader failures used by the recovery logic. |
+
+### Office and rich-text readers
+
+| Tracked file | Purpose |
+| --- | --- |
+| [bridge/src/office.rs](bridge/src/office.rs) | Dispatches Office and RTF formats and supplies their common text, formatting, location, and preview model. |
+| [bridge/src/office/docx.rs](bridge/src/office/docx.rs) | Streams the Word main story and reconstructs paragraphs, table positions, and local preview context. |
+| [bridge/src/office/legacy.rs](bridge/src/office/legacy.rs) | Identifies binary Word formats and invokes antiword for variants outside the native reader. |
+| [bridge/src/office/legacy/word97.rs](bridge/src/office/legacy/word97.rs) | Follows the active Word 97–2003 piece table to reconstruct the visible main story. |
+| [bridge/src/office/legacy/word97/compound.rs](bridge/src/office/legacy/word97/compound.rs) | Checks the compound file’s allocation chains before the Word reader opens its streams. |
+| [bridge/src/office/legacy/word97/properties.rs](bridge/src/office/legacy/word97/properties.rs) | Reads paragraph, character, and piece formatting used to decide which Word text is visible. |
+| [bridge/src/office/legacy/word97/styles.rs](bridge/src/office/legacy/word97/styles.rs) | Resolves inherited Word styles and identifies logical paragraph boundaries. |
+| [bridge/src/office/legacy/word97/tests.rs](bridge/src/office/legacy/word97/tests.rs) | Tests mixed encodings, reordered pieces, invalid offsets, and style-relative visibility in binary Word files. |
+| [bridge/src/office/odf.rs](bridge/src/office/odf.rs) | Resolves OpenDocument styles and interprets paragraphs, tables, cells, and slide text. |
+| [bridge/src/office/odf/stream.rs](bridge/src/office/odf/stream.rs) | Reads ODF incrementally and expands repeated rows or cells when their logical positions are needed. |
+| [bridge/src/office/ooxml.rs](bridge/src/office/ooxml.rs) | Resolves OOXML parts and styles and reads workbook cells and presentation text in document order. |
+| [bridge/src/office/ooxml/shared_strings.rs](bridge/src/office/ooxml/shared_strings.rs) | Indexes spreadsheet shared strings in memory and spills large indexes and strings to temporary files. |
+| [bridge/src/office/package.rs](bridge/src/office/package.rs) | Opens ZIP members, enforces package bounds, and resolves document relationships to internal parts. |
+| [bridge/src/office/rtf.rs](bridge/src/office/rtf.rs) | Decodes RTF paragraphs, character controls, code pages, and Unicode escapes. |
+| [bridge/src/office/stream_xml.rs](bridge/src/office/stream_xml.rs) | Supplies bounded XML events and tracks namespace and ancestor context for streaming Office readers. |
+| [bridge/src/office/xml_encoding.rs](bridge/src/office/xml_encoding.rs) | Selects and validates the encoding of flat documents and XML parts inside Office packages. |
+| [bridge/src/office/tests.rs](bridge/src/office/tests.rs) | Tests extracted text, structure, formatting, encodings, large inputs, and diagnostics across Office formats. |
+
+### Qt desktop
+
+| Tracked file | Purpose |
+| --- | --- |
+| [desktop/qt/CMakeLists.txt](desktop/qt/CMakeLists.txt) | Builds the Qt desktop library and executable and embeds the artwork and offline license resources. |
+| [desktop/qt/main.cpp](desktop/qt/main.cpp) | Starts the application, accepts an optional search folder, and implements the installed GUI smoke test. |
+| [desktop/qt/application.h](desktop/qt/application.h) | Declares the shared Qt application initialization entry point. |
+| [desktop/qt/application.cpp](desktop/qt/application.cpp) | Sets the app identity, version, icon, and initial language from saved or system settings. |
+| [desktop/qt/buttonicons.h](desktop/qt/buttonicons.h) | Names the button artwork and declares the function that assigns it to a Qt button. |
+| [desktop/qt/buttonicons.cpp](desktop/qt/buttonicons.cpp) | Renders bundled SVGs with the colors of the current button palette. |
+| [desktop/qt/credits.h](desktop/qt/credits.h) | Declares the entry point for the About and Licenses dialogs. |
+| [desktop/qt/credits.cpp](desktop/qt/credits.cpp) | Displays project credits and loads the license notices available offline. |
+| [desktop/qt/language.h](desktop/qt/language.h) | Declares interface translation, locale selection, and result-location and error formatting. |
+| [desktop/qt/language.cpp](desktop/qt/language.cpp) | Supplies English and Spanish labels, including translated locations and worker diagnostics. |
+| [desktop/qt/mainwindow.h](desktop/qt/mainwindow.h) | Declares the main window’s search controls, actions, settings, and layout state. |
+| [desktop/qt/mainwindow.cpp](desktop/qt/mainwindow.cpp) | Connects the search form, menus, result browser, preview, and status bar and adapts them to the window size. |
+| [desktop/qt/pdfpane.h](desktop/qt/pdfpane.h) | Declares the PDF page view, rendering state, and zoom controls. |
+| [desktop/qt/pdfpane.cpp](desktop/qt/pdfpane.cpp) | Fits or zooms the page, renders the visible region, and positions the selected word highlight. |
+| [desktop/qt/performancesettings.h](desktop/qt/performancesettings.h) | Declares the settings dialog and the function that applies saved limits to a search request. |
+| [desktop/qt/performancesettings.cpp](desktop/qt/performancesettings.cpp) | Displays the worker’s automatic concurrency and saves search-worker and PDF conversion preferences. |
+| [desktop/qt/previewpane.h](desktop/qt/previewpane.h) | Declares the preview widget and its selection, layout, copy, and open-file actions. |
+| [desktop/qt/previewpane.cpp](desktop/qt/previewpane.cpp) | Presents the filename and directory, text and PDF previews, selection, and copy or save actions. |
+| [desktop/qt/resultbrowser.h](desktop/qt/resultbrowser.h) | Declares the paged results widget, view choices, and navigation interface. |
+| [desktop/qt/resultbrowser.cpp](desktop/qt/resultbrowser.cpp) | Populates visible result rows and restores the selection while switching among file and folder views. |
+| [desktop/qt/resultnavigation.h](desktop/qt/resultnavigation.h) | Declares the controls for moving between documents and occurrences. |
+| [desktop/qt/resultnavigation.cpp](desktop/qt/resultnavigation.cpp) | Binds the four navigation buttons and shortcuts to result selection and updates their translated hints. |
+| [desktop/qt/resultstore.h](desktop/qt/resultstore.h) | Defines file and occurrence identifiers, result ordering, and the result database interface. |
+| [desktop/qt/resultstore.cpp](desktop/qt/resultstore.cpp) | Stores file identities, matches, and diagnostics in temporary SQLite tables and queries them by page. |
+| [desktop/qt/runtime.h](desktop/qt/runtime.h) | Declares native tool lookup and PDF renderer process configuration. |
+| [desktop/qt/runtime.cpp](desktop/qt/runtime.cpp) | Locates system or bundled helpers and configures the environment for PDF rendering. |
+| [desktop/qt/searchpump.h](desktop/qt/searchpump.h) | Declares the search pipe reader thread and its cancellation and flow-control interface. |
+| [desktop/qt/searchpump.cpp](desktop/qt/searchpump.cpp) | Reads search output on a separate thread and bounds delivery to the Qt event loop. |
+| [desktop/qt/searchstatus.h](desktop/qt/searchstatus.h) | Declares the status widget, scan and error display, and layout updates. |
+| [desktop/qt/searchstatus.cpp](desktop/qt/searchstatus.cpp) | Arranges scan and error counts, the Details button, and the centered TheCrumbs.org link. |
+| [desktop/qt/workerclient.h](desktop/qt/workerclient.h) | Declares the desktop worker client and its event and completion callbacks. |
+| [desktop/qt/workerclient.cpp](desktop/qt/workerclient.cpp) | Starts and stops worker requests and decodes streamed responses for the desktop. |
+| [desktop/qt/helloneedle.png](desktop/qt/helloneedle.png) | Supplies the transparent astonished-cow master for the window and native application icons. |
+| [desktop/qt/icons/chevron-down.svg](desktop/qt/icons/chevron-down.svg) | Lucide artwork for moving to the next occurrence. |
+| [desktop/qt/icons/chevron-up.svg](desktop/qt/icons/chevron-up.svg) | Lucide artwork for moving to the previous occurrence. |
+| [desktop/qt/icons/chevrons-down.svg](desktop/qt/icons/chevrons-down.svg) | Lucide artwork for moving to the next document. |
+| [desktop/qt/icons/chevrons-up.svg](desktop/qt/icons/chevrons-up.svg) | Lucide artwork for moving to the previous document. |
+| [desktop/qt/icons/circle-stop.svg](desktop/qt/icons/circle-stop.svg) | Lucide artwork for canceling a search. |
+| [desktop/qt/icons/external-link.svg](desktop/qt/icons/external-link.svg) | Lucide artwork for opening the original file. |
+| [desktop/qt/icons/folder-open.svg](desktop/qt/icons/folder-open.svg) | Lucide artwork for browsing to a search folder. |
+| [desktop/qt/icons/list.svg](desktop/qt/icons/list.svg) | Lucide artwork for opening file error details. |
+| [desktop/qt/icons/search.svg](desktop/qt/icons/search.svg) | Lucide artwork for starting a search. |
+| [desktop/qt/icons/sliders-horizontal.svg](desktop/qt/icons/sliders-horizontal.svg) | Lucide artwork for showing search options. |
+
+### Native packaging, releases, and corresponding source
+
+| Tracked file | Purpose |
+| --- | --- |
+| [packaging/native_ci.py](packaging/native_ci.py) | Builds and stages native packages, tests installed copies, and records the build environment and artifacts. |
+| [packaging/org.thecrumbs.HelloNeedle.desktop](packaging/org.thecrumbs.HelloNeedle.desktop) | Registers Hello Needle in FreeBSD and Linux desktop menus. |
+| [packaging/scale-icon.cpp](packaging/scale-icon.cpp) | Checks the transparent PNG master and scales it to the sizes used by the platform packages. |
+| [packaging/icons.py](packaging/icons.py) | Assembles the Windows ICO and macOS ICNS files from those scaled PNGs. |
+| [packaging/x11-tests.sh](packaging/x11-tests.sh) | Starts a private X server, session bus, and window manager for the native XCB tests. |
+| [packaging/WINDOWS.txt](packaging/WINDOWS.txt) | Documents the Windows Setup package, bundled runtime, installation, and verification. |
+| [packaging/windows-launcher.c](packaging/windows-launcher.c) | Starts the private Windows GUI executable from the installation root. |
+| [packaging/windows/installer.py](packaging/windows/installer.py) | Collects the Windows runtime and uses Inno Setup to build the per-user installer. |
+| [packaging/windows/setup.iss](packaging/windows/setup.iss) | Defines Setup’s install layout, languages, shortcuts, and uninstall behavior. |
+| [packaging/MACOS.txt](packaging/MACOS.txt) | Documents the Universal Mac disk image, bundled components, installation, and verification. |
+| [packaging/macos/package.py](packaging/macos/package.py) | Stages application bundles, combines architectures, creates disk images, and tests installation. |
+| [packaging/macos/macho.py](packaging/macos/macho.py) | Copies required Mach-O libraries and rewrites their load paths inside the app bundle. |
+| [packaging/macos/poppler.py](packaging/macos/poppler.py) | Builds relocatable PDF helpers and preserves their source and build inputs for distribution. |
+| [packaging/macos/poppler-bundle-data.patch](packaging/macos/poppler-bundle-data.patch) | Adapts the bundled Poppler build to locate its data after the Mac app is moved. |
+| [packaging/macos/japanese-cmap.pdf](packaging/macos/japanese-cmap.pdf) | Exercises the installed Poppler reader with a Japanese character map in the Mac package test. |
+| [packaging/macos/cross/archives.py](packaging/macos/cross/archives.py) | Verifies and stages signed target-architecture MacPorts archives for the cross-build. |
+| [packaging/macos/cross/prepare.py](packaging/macos/cross/prepare.py) | Cross-builds the Apple Silicon application skeleton on an Intel Mac. |
+| [packaging/release/native_packages.py](packaging/release/native_packages.py) | Checks the FreeBSD and Ubuntu package contents, receipts, target versions, and required build evidence. |
+| [packaging/release/prepare.py](packaging/release/prepare.py) | Collects and verifies the native packages, installer attestations, and corresponding sources for release. |
+| [packaging/release/notes.md](packaging/release/notes.md) | Templates the public release notes, download table, source instructions, and verification commands. |
+| [packaging/release/publish.py](packaging/release/publish.py) | Stages verified assets in a draft and finishes publication against the recorded tag and checksums. |
+| [packaging/release/publish.sh](packaging/release/publish.sh) | Invokes the finish stage of the Python release publisher. |
+| [packaging/release/test_release.py](packaging/release/test_release.py) | Tests draft, publish, and package-validation behavior with local simulated releases. |
+| [tools/source_bundle.py](tools/source_bundle.py) | Gathers locked Rust sources and notices and builds the offline project source archive. |
+| [tools/runtime_sources.py](tools/runtime_sources.py) | Assembles corresponding runtime sources, file ownership records, and offline notices for the standalone installers. |
+| [tools/runtime_provenance/common.py](tools/runtime_provenance/common.py) | Provides shared hashing, downloading, archive-reading, and notice-collection functions. |
+| [tools/runtime_provenance/macports.py](tools/runtime_provenance/macports.py) | Resolves MacPorts receipts to source recipes, selected variants, and verified distfiles. |
+| [tools/runtime_provenance/msys2.py](tools/runtime_provenance/msys2.py) | Resolves bundled UCRT64 files to owning MSYS2 packages and verifies their signed source archives. |
+| [tools/tests/test_runtime_sources.py](tools/tests/test_runtime_sources.py) | Checks installer file ownership, source package verification, and checksums. |
+
+### Desktop, worker, and installer tests
+
+| Tracked file | Purpose |
+| --- | --- |
+| [tests/desktop/CMakeLists.txt](tests/desktop/CMakeLists.txt) | Builds the Qt GUI test executable with native picker and capture support and registers the GUI matrix with CTest. |
+| [tests/desktop/document_fixtures.py](tests/desktop/document_fixtures.py) | Writes deterministic original PDF, Office, markup, and text examples for search and preview tests. |
+| [tests/desktop/worker_suite.py](tests/desktop/worker_suite.py) | Exercises the installed worker over its public JSON protocol and checks result spans, previews, and source integrity. |
+| [tests/desktop/pdf_checks.py](tests/desktop/pdf_checks.py) | Tests PDF streaming, page numbering, selected-line previews, and recovery from decoder failures. |
+| [tests/desktop/parallel_checks.py](tests/desktop/parallel_checks.py) | Compares serial and parallel results and tests PDF slots, cancellation, rollback, and complete match and error counts. |
+| [tests/desktop/search_benchmark.py](tests/desktop/search_benchmark.py) | Measures time to first hit, completion time, and peak resident memory for a generated mixed-format search. |
+| [tests/desktop/gui_matrix.py](tests/desktop/gui_matrix.py) | Runs native GUI scenarios under specified languages, themes, and scales and gathers screenshots and reports. |
+| [tests/desktop/gui_tests.cpp](tests/desktop/gui_tests.cpp) | Exercises the actual Qt controls, keyboard navigation, result views, previews, and first-launch behavior. |
+| [tests/desktop/gui_appearance.h](tests/desktop/gui_appearance.h) | Declares the appearance, geometry, contrast, and button-icon inspection functions used by the GUI tests. |
+| [tests/desktop/gui_appearance.cpp](tests/desktop/gui_appearance.cpp) | Measures rendered control layout, palette and glyph contrast, menu lettering, and button artwork. |
+| [tests/desktop/gui_capture.h](tests/desktop/gui_capture.h) | Declares screenshot capture and checks that the image corresponds to the tested window. |
+| [tests/desktop/gui_capture.cpp](tests/desktop/gui_capture.cpp) | Captures and validates first-launch window images and records how each image was obtained. |
+| [tests/desktop/gui_capture_win.cpp](tests/desktop/gui_capture_win.cpp) | Captures the native Windows window and validates its frame for first-launch evidence. |
+| [tests/desktop/gui_icon.h](tests/desktop/gui_icon.h) | Declares the test that compares the running application icon with the project artwork. |
+| [tests/desktop/gui_icon.cpp](tests/desktop/gui_icon.cpp) | Compares rendered icon sizes against the cow master and reports discrepancies. |
+| [tests/desktop/gui_search_stream.h](tests/desktop/gui_search_stream.h) | Declares controls for delivering a search in two batches during GUI tests. |
+| [tests/desktop/gui_search_stream.cpp](tests/desktop/gui_search_stream.cpp) | Pauses and resumes a test search stream so navigation can be checked while hits are still arriving. |
+| [tests/desktop/picker_native.h](tests/desktop/picker_native.h) | Defines the shared probe for observing and dismissing the native directory picker in GUI tests. |
+| [tests/desktop/picker_mac.mm](tests/desktop/picker_mac.mm) | Finds and dismisses the native macOS directory panel for the picker test. |
+| [tests/desktop/picker_win.cpp](tests/desktop/picker_win.cpp) | Finds and dismisses the native Windows folder dialog for the picker test. |
+| [tests/desktop/fixtures/Ficha.pdf](tests/desktop/fixtures/Ficha.pdf) | Public form supplied by Alfredo for reproducing real Poppler behavior. The fixture notice is in NOTICE.md. |
+| [tests/desktop/fixtures/sample.doc](tests/desktop/fixtures/sample.doc) | Binary Word 97 export used to exercise legacy Word search and preview. |
+| [tests/desktop/fixtures/sample.txt](tests/desktop/fixtures/sample.txt) | Original text used to generate the sample.doc fixture. |
+| [tests/desktop/fixtures/short-word97.doc](tests/desktop/fixtures/short-word97.doc) | Short multilingual binary Word sample for the native reader and small compound streams. |
+| [tests/desktop/fixtures/short-word97.txt](tests/desktop/fixtures/short-word97.txt) | Source text for the short Word fixture, including accented characters and an emoji. |
+| [tests/desktop/fixtures/revisions-word97.doc](tests/desktop/fixtures/revisions-word97.doc) | Binary Word fixture for excluding deleted and manually hidden text. |
+| [tests/desktop/fixtures/revisions-word97.fodt](tests/desktop/fixtures/revisions-word97.fodt) | Editable flat OpenDocument source for the binary Word revision and visibility fixture. |
+| [tests/installer/runtime-check.py](tests/installer/runtime-check.py) | Checks search, preview, bundled document helpers, and original-file checksums in a finished installation. |
+| [tests/installer/verify-windows.ps1](tests/installer/verify-windows.ps1) | Tests the Windows installer, shortcuts, clean launch, Spanish repair, and uninstall in a disposable profile. |
+| [tests/freebsd/installed-search.sh](tests/freebsd/installed-search.sh) | Sets up the isolated FreeBSD desktop for the installed Clapgrep reference tests. |
+| [tests/freebsd/installed-search.py](tests/freebsd/installed-search.py) | Drives the installed GTK window and checks search results, language behavior, and Nautilus integration. |
+
+### Native screenshots
+
+| Tracked file | Purpose |
+| --- | --- |
+| [docs/screenshots/1.0.0/freebsd-first-launch.png](docs/screenshots/1.0.0/freebsd-first-launch.png) | Records the 1.0.0 first-launch window on FreeBSD 15.1. |
+| [docs/screenshots/1.0.0/freebsd-pdf-search.png](docs/screenshots/1.0.0/freebsd-pdf-search.png) | Records a FreeBSD PDF search and preview in the 1.0.0 screenshot set. |
+| [docs/screenshots/1.0.0/freebsd-spanish-dark.png](docs/screenshots/1.0.0/freebsd-spanish-dark.png) | Records Spanish controls on FreeBSD in the 1.0.0 dark, 150% scaling run. |
+| [docs/screenshots/1.0.0/ubuntu-first-launch.png](docs/screenshots/1.0.0/ubuntu-first-launch.png) | Records the 1.0.0 first-launch window on Ubuntu 24.04. |
+| [docs/screenshots/1.0.0/ubuntu-spanish-dark.png](docs/screenshots/1.0.0/ubuntu-spanish-dark.png) | Records Spanish controls on Ubuntu in the 1.0.0 dark, 150% scaling run. |
+| [docs/screenshots/1.0.0/winserver-first-launch.png](docs/screenshots/1.0.0/winserver-first-launch.png) | Records the 1.0.0 first-launch window on Windows Server 2025. |
+| [docs/screenshots/1.0.0/winserver-spanish-dark.png](docs/screenshots/1.0.0/winserver-spanish-dark.png) | Records Spanish controls on Windows Server in the 1.0.0 dark, 150% scaling run. |
+| [docs/screenshots/1.0.0/win11-first-launch.png](docs/screenshots/1.0.0/win11-first-launch.png) | Records the 1.0.0 x64 application’s first-launch window on Windows 11 on Arm. |
+| [docs/screenshots/1.0.0/win11-spanish-dark.png](docs/screenshots/1.0.0/win11-spanish-dark.png) | Records Spanish controls on Windows 11 on Arm in the 1.0.0 dark, 150% scaling run. |
+| [docs/screenshots/1.0.0/macintel-first-launch.png](docs/screenshots/1.0.0/macintel-first-launch.png) | Records the 1.0.0 first-launch window on an Intel Mac running macOS Sequoia. |
+| [docs/screenshots/1.0.0/macintel-spanish-dark.png](docs/screenshots/1.0.0/macintel-spanish-dark.png) | Records Spanish controls on the Intel Mac in the 1.0.0 dark, 150% scaling run. |
+| [docs/screenshots/1.0.0/macarm-first-launch.png](docs/screenshots/1.0.0/macarm-first-launch.png) | Records the 1.0.0 first-launch window on an Apple Silicon Mac running macOS Tahoe. |
+| [docs/screenshots/1.0.0/macarm-spanish-dark.png](docs/screenshots/1.0.0/macarm-spanish-dark.png) | Records Spanish controls on Apple Silicon in the 1.0.0 dark, 150% scaling run. |
+| [docs/screenshots/1.1.0/freebsd-pdf-search.png](docs/screenshots/1.1.0/freebsd-pdf-search.png) | Illustrates the README walkthrough with the second PDF occurrence selected in Hello Needle 1.1.0 on FreeBSD. |
+
+### Component licenses and attribution
+
+| Tracked file | Purpose |
+| --- | --- |
+| [LICENSES/FSFAP.txt](LICENSES/FSFAP.txt) | Contains the copying permission used by the Clapgrep AppStream metadata. |
+| [LICENSES/adwaita-icon-theme/AUTHORS](LICENSES/adwaita-icon-theme/AUTHORS) | Preserves the contributor credits for the bundled Adwaita artwork. |
+| [LICENSES/adwaita-icon-theme/COPYING](LICENSES/adwaita-icon-theme/COPYING) | Records Adwaita’s offered license choices and requested GNOME attribution. |
+| [LICENSES/adwaita-icon-theme/COPYING_CCBYSA3](LICENSES/adwaita-icon-theme/COPYING_CCBYSA3) | Preserves Adwaita’s Creative Commons Attribution-ShareAlike 3.0 United States notice and attribution instructions. |
+| [LICENSES/adwaita-icon-theme/COPYING_LGPL](LICENSES/adwaita-icon-theme/COPYING_LGPL) | Contains the LGPL text supplied with the Adwaita icons. |
+| [LICENSES/dotext/LICENSE](LICENSES/dotext/LICENSE) | Preserves the MIT notice for the dotext Office reader adaptations. |
+| [LICENSES/gnome-icon-development-kit/COPYING.md](LICENSES/gnome-icon-development-kit/COPYING.md) | Supplies the CC0 dedication for the three GNOME Icon Development Kit action icons. |
+| [LICENSES/lucide/LICENSE](LICENSES/lucide/LICENSE) | Preserves the Lucide ISC notice and the MIT notice for Feather-derived artwork. |
+| [LICENSES/ripgrep/COPYING](LICENSES/ripgrep/COPYING) | Documents ripgrep’s available MIT and Unlicense options for the adapted matching helpers. |
+| [LICENSES/ripgrep/LICENSE-MIT](LICENSES/ripgrep/LICENSE-MIT) | Preserves the MIT license and copyright notice for the ripgrep-derived code. |
+| [LICENSES/ripgrep/UNLICENSE](LICENSES/ripgrep/UNLICENSE) | Contains the alternative Unlicense text supplied by ripgrep. |
+| [LICENSES/rust-dependencies/Apache-2.0.txt](LICENSES/rust-dependencies/Apache-2.0.txt) | Supplies the full Apache License 2.0 text used by the Rust dependency notice generator. |
+| [LICENSES/rust-dependencies/MPL-2.0.txt](LICENSES/rust-dependencies/MPL-2.0.txt) | Supplies the full Mozilla Public License 2.0 text for the locked selectors dependency. |
+
+### Clapgrep reference engine and GNOME application
+
+| Tracked file | Purpose |
+| --- | --- |
+| [core/Cargo.toml](core/Cargo.toml) | Declares the retained Clapgrep search engine crate and its dependencies. |
+| [core/src/lib.rs](core/src/lib.rs) | Exposes the reference engine, search parameters, and result types to the GNOME client. |
+| [core/src/engine.rs](core/src/engine.rs) | Starts and cancels reference searches and delivers messages through a bounded channel. |
+| [core/src/search.rs](core/src/search.rs) | Walks files, applies the reference search flags and matcher, and emits results. |
+| [core/src/result.rs](core/src/result.rs) | Defines reference result entries, file locations, errors, and search messages. |
+| [core/src/utils.rs](core/src/utils.rs) | Provides the ripgrep-derived helpers for match ranges and line terminators. |
+| [core/src/extra/mod.rs](core/src/extra/mod.rs) | Declares the PDF and Office extractors and the function signature used to invoke them. |
+| [core/src/extra/office.rs](core/src/extra/office.rs) | Extracts text from Office and OpenDocument files for the reference matcher. |
+| [core/src/extra/pdf.rs](core/src/extra/pdf.rs) | Reads PDF pages through Poppler and passes page text and numbers to the reference search. |
+| [gnome/Cargo.toml](gnome/Cargo.toml) | Declares the Clapgrep GTK application crate, its UI dependencies, and its dependency on the core engine. |
+| [gnome/meson.build](gnome/meson.build) | Builds and installs the reference GTK executable with Cargo and registers the workspace test and lint targets. |
+| [gnome/src/meson.build](gnome/src/meson.build) | Generates the Rust constants that identify the app and its compiled resource bundle. |
+| [gnome/src/build.rs.in](gnome/src/build.rs.in) | Templates the app ID, resource path, version, and embedded resource bytes for the Meson build. |
+| [gnome/src/main.rs](gnome/src/main.rs) | Initializes localization and resources and launches the GTK application. |
+| [gnome/src/app.rs](gnome/src/app.rs) | Opens the search window and registers GNOME application actions, styles, and initial folder selection. |
+| [gnome/src/color.rs](gnome/src/color.rs) | Converts GTK accent colors to Pango colors and tracks theme changes. |
+| [gnome/src/styles.css](gnome/src/styles.css) | Styles the GTK result entries, text view, and gutter. |
+| [gnome/src/i18n.rs](gnome/src/i18n.rs) | Configures gettext and substitutes named parameters in translated and plural messages. |
+| [gnome/src/config/mod.rs](gnome/src/config/mod.rs) | Loads and saves GTK preferences and exposes them as properties for the UI. |
+| [gnome/src/config/v1.rs](gnome/src/config/v1.rs) | Describes the original persisted configuration and its defaults. |
+| [gnome/src/config/v2.rs](gnome/src/config/v2.rs) | Defines the next configuration format and converts saved version-one settings. |
+| [gnome/src/search/mod.rs](gnome/src/search/mod.rs) | Exports the result model, file headings, matches, and result objects used by GTK. |
+| [gnome/src/search/heading.rs](gnome/src/search/heading.rs) | Represents a file heading, its relative path, and any filename match ranges. |
+| [gnome/src/search/model.rs](gnome/src/search/model.rs) | Maintains the GTK list model and its file sections as search results arrive. |
+| [gnome/src/search/range.rs](gnome/src/search/range.rs) | Wraps match start and end positions for GTK data binding. |
+| [gnome/src/search/result.rs](gnome/src/search/result.rs) | Represents one result’s file heading, line or page, text, and match ranges. |
+| [gnome/src/ui/mod.rs](gnome/src/ui/mod.rs) | Connects the GTK windows, preferences, result view, and preview modules. |
+| [gnome/src/ui/error_window.blp](gnome/src/ui/error_window.blp) | Defines the layout and bindings for the GTK search error list. |
+| [gnome/src/ui/error_window.rs](gnome/src/ui/error_window.rs) | Connects the error window and its template to the active search window. |
+| [gnome/src/ui/preferences.blp](gnome/src/ui/preferences.blp) | Defines the controls in the GTK preferences dialog. |
+| [gnome/src/ui/preferences.rs](gnome/src/ui/preferences.rs) | Implements preferences behavior, including installing or removing the Nautilus integration. |
+| [gnome/src/ui/preview.blp](gnome/src/ui/preview.blp) | Defines the GTK preview container and its available views and controls. |
+| [gnome/src/ui/preview.rs](gnome/src/ui/preview.rs) | Sets the preview title and selects the PDF, text, or unavailable view for the current result. |
+| [gnome/src/ui/preview/pdf_preview.blp](gnome/src/ui/preview/pdf_preview.blp) | Lays out the PDF preview widget for the GTK reference application. |
+| [gnome/src/ui/preview/pdf_preview.rs](gnome/src/ui/preview/pdf_preview.rs) | Loads and draws the selected PDF page in the GTK preview. |
+| [gnome/src/ui/preview/text_preview.blp](gnome/src/ui/preview/text_preview.blp) | Defines the GTK source view and surrounding controls for a text preview. |
+| [gnome/src/ui/preview/text_preview.rs](gnome/src/ui/preview/text_preview.rs) | Loads preview text and positions the GTK source view at the selected line. |
+| [gnome/src/ui/result_view.blp](gnome/src/ui/result_view.blp) | Defines the GTK result display template. |
+| [gnome/src/ui/result_view.rs](gnome/src/ui/result_view.rs) | Binds the result model to GTK rows and highlights the matching text. |
+| [gnome/src/ui/search_window.blp](gnome/src/ui/search_window.blp) | Defines the main GTK search form, options, result list, and preview layout. |
+| [gnome/src/ui/search_window.rs](gnome/src/ui/search_window.rs) | Controls reference searches, folder selection, progress, and delivery of results to the window. |
+
+### Clapgrep reference assets, translations, and Flatpak tools
+
+| Tracked file | Purpose |
+| --- | --- |
+| [assets/de.leopoldluley.Clapgrep.desktop.in.in](assets/de.leopoldluley.Clapgrep.desktop.in.in) | Templates the translated desktop launcher and icon for Clapgrep. |
+| [assets/de.leopoldluley.Clapgrep.metainfo.xml.in.in](assets/de.leopoldluley.Clapgrep.metainfo.xml.in.in) | Templates AppStream descriptions, attribution, releases, and screenshot metadata for Clapgrep. |
+| [assets/meson.build](assets/meson.build) | Generates, validates, and installs the reference desktop resources and compiles the resource bundle. |
+| [assets/resources.xml.in](assets/resources.xml.in) | Lists the GTK dialog, metadata, Nautilus integration, and icons to embed as GNOME resources. |
+| [assets/gtk/meson.build](assets/gtk/meson.build) | Compiles the keyboard-shortcuts Blueprint into a GTK UI resource. |
+| [assets/gtk/shortcuts-dialog.blp](assets/gtk/shortcuts-dialog.blp) | Lists the reference application’s keyboard shortcuts for general and search actions. |
+| [assets/integrations/nautilus/clapgrep.py](assets/integrations/nautilus/clapgrep.py) | Adds the “Open in Clapgrep” action to the Nautilus directory context menu. |
+| [assets/icons/hicolor/scalable/actions/document-edit-symbolic.svg](assets/icons/hicolor/scalable/actions/document-edit-symbolic.svg) | Provides the Adwaita document-edit symbol for the reference UI. |
+| [assets/icons/hicolor/scalable/actions/edit-find-symbolic.svg](assets/icons/hicolor/scalable/actions/edit-find-symbolic.svg) | Provides the Adwaita find symbol for the reference UI. |
+| [assets/icons/hicolor/scalable/actions/external-link-symbolic.svg](assets/icons/hicolor/scalable/actions/external-link-symbolic.svg) | Provides the GNOME Icon Development Kit external-link symbol. |
+| [assets/icons/hicolor/scalable/actions/go-next-symbolic.svg](assets/icons/hicolor/scalable/actions/go-next-symbolic.svg) | Provides the Adwaita forward-navigation symbol. |
+| [assets/icons/hicolor/scalable/actions/go-previous-symbolic.svg](assets/icons/hicolor/scalable/actions/go-previous-symbolic.svg) | Provides the Adwaita backward-navigation symbol. |
+| [assets/icons/hicolor/scalable/actions/open-menu-symbolic.svg](assets/icons/hicolor/scalable/actions/open-menu-symbolic.svg) | Provides the Adwaita menu symbol. |
+| [assets/icons/hicolor/scalable/actions/right-small-symbolic.svg](assets/icons/hicolor/scalable/actions/right-small-symbolic.svg) | Provides the GNOME Icon Development Kit small right arrow. |
+| [assets/icons/hicolor/scalable/actions/search-folder-symbolic.svg](assets/icons/hicolor/scalable/actions/search-folder-symbolic.svg) | Provides the GNOME Icon Development Kit folder-search symbol. |
+| [assets/icons/hicolor/scalable/apps/de.leopoldluley.Clapgrep.svg](assets/icons/hicolor/scalable/apps/de.leopoldluley.Clapgrep.svg) | Supplies the standard Clapgrep application icon. |
+| [assets/icons/hicolor/scalable/apps/de.leopoldluley.Clapgrep.Devel.svg](assets/icons/hicolor/scalable/apps/de.leopoldluley.Clapgrep.Devel.svg) | Supplies the application icon for the Clapgrep development profile. |
+| [assets/screenshot-1.png](assets/screenshot-1.png) | Shows the reference application’s desktop main window for its AppStream listing. |
+| [assets/screenshot-3.png](assets/screenshot-3.png) | Shows the reference search interface in a mobile layout. |
+| [assets/screenshot-4.png](assets/screenshot-4.png) | Shows the reference results in a mobile layout. |
+| [locale/LINGUAS](locale/LINGUAS) | Lists the translation catalogs enabled for the GTK reference build. |
+| [locale/POTFILES](locale/POTFILES) | Lists the sources from which gettext extracts the reference application’s messages. |
+| [locale/de.leopoldluley.Clapgrep.Devel.pot](locale/de.leopoldluley.Clapgrep.Devel.pot) | Provides the gettext template of untranslated messages for the GTK application. |
+| [locale/es.po](locale/es.po) | Contains the inherited Spanish GTK translations and translator credits. |
+| [locale/meson.build](locale/meson.build) | Configures gettext translation targets and the project’s message-extraction keywords. |
+| [build-aux/de.leopoldluley.Clapgrep.CI.json](build-aux/de.leopoldluley.Clapgrep.CI.json) | Defines the Flatpak environment used to run the inherited CI commands. |
+| [build-aux/de.leopoldluley.Clapgrep.Devel.json](build-aux/de.leopoldluley.Clapgrep.Devel.json) | Defines the installable development Flatpak and its Meson development profile. |
+| [build-aux/fun.sh](build-aux/fun.sh) | Runs a requested command in the reference Flatpak build environment. |
