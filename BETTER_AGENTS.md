@@ -1,4 +1,4 @@
-In this file, the assistant must maintain the change history, record the decisions made, keep an up-to-date map of all repository files explaining their purpose, explain the directives to be followed, and document how new decisions translate into new or updated directives and files. This documentation file can grow as much as convenience requires.
+In this file, the agents must maintain the change history, record the decisions made, keep an up-to-date map of all repository files explaining their purpose, explain the directives to be followed, and document how new decisions translate into new or updated directives and files. This documentation file can grow as much as convenience requires. At the same time, information about old decisions, functionalities, or actions that are no longer applicable and whose interest has become only historic may be erased.
 
 # Hello Needle project record
 
@@ -34,6 +34,7 @@ When a decision changes how the project works, add a dated history entry with th
 | November 26, 2026 | The 1.2.0 release build incorporated the compact-window fixes in `desktop/qt/mainwindow.cpp`, `previewpane.cpp`, and their GUI tests. Keep long directories scrollable in a stacked preview and fit a PDF to the actual viewport when the panes sit side by side. The native verification record identifies the build revision, systems, and evidence. [1.2.0 verification](#native-verification-for-120) |
 | November 27, 2026 | Alfredo updated the public README credit to “Created and directed by Alfredo Llaquet-Alsina. Implemented by ChatGPT.” The credit above follows that wording. [README revision](https://github.com/AlfredoLlaquet/helloneedle/commit/c687ee6656f6a1d52041812dd40c7257eb3c477e) |
 | November 30, 2026 | Fast-forwarded `development` from `a717cc8` to the `main` revision `c687ee6` before the documentation change. Integrated the former `Hello Needle.txt` manual into `BETTER_AGENTS.md`, added a file-by-file map, and retired the old path. `AGENTS.md` now points here. The contributor guide and attribution notice link to this record. |
+| December 14, 2026 | Hello Needle is no longer maintained. Development continues in [Pretty Finder™](https://github.com/AlfredoLlaquet/prettyfinderapp), an independent project. Its [first release](https://github.com/AlfredoLlaquet/prettyfinderapp/releases/tag/v0.5.0) is version 0.5.0. Keep the notice at the beginning of both copies of README.md. Preserve the rest of the guide, the original code, its licenses, and all Hello Needle releases. |
 
 Development, issues, and packages belong in Alfredo’s repository. The fork points back to Clapgrep. Review any adopted changes individually and preserve their authorship. Contacting an upstream maintainer or submitting a patch upstream requires a separate instruction from Alfredo. Discussion-only messages and messages introduced with “Question:” ask for an answer without repository changes.
 
@@ -311,7 +312,7 @@ Paths are relative to the repository root. The [source map](#source-map) groups 
 | --- | --- |
 | [AGENTS.md](AGENTS.md) | Directs every repository change to the maintenance instructions in BETTER_AGENTS.md. |
 | [BETTER_AGENTS.md](BETTER_AGENTS.md) | Records project decisions, operating and development instructions, release evidence, and the purpose of each tracked file. |
-| [README.md](README.md) | Gives platform downloads, installation and source-build instructions, and a guide to searching and previewing documents. |
+| [README.md](README.md) | Directs readers to Pretty Finder and preserves the Hello Needle downloads and instructions for installation, compilation, search, and preview. |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Directs contributors to the manual and identifies where to propose Hello Needle changes. |
 | [NOTICE.md](NOTICE.md) | Records authorship, the Clapgrep lineage, third-party components, fixture permissions, and corresponding sources. |
 | [LICENSE](LICENSE) | Contains the GNU General Public License, version 3, referenced by the project's GPL-3.0-or-later notices. |

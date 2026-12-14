@@ -1,3 +1,5 @@
+> **Hello Needle is no longer maintained.** Its successor is [Pretty Finder™](https://github.com/AlfredoLlaquet/prettyfinderapp).
+
 <table>
   <tr>
     <td width="128" valign="middle">
